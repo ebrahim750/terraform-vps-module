@@ -1,0 +1,39 @@
+#cloud-config
+hostname: ${hostname}
+preserve_hostname: false
+timezone: ${timezone}
+
+users:
+  - name: ${deploy_user}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    lock_passwd: true
+    ssh_authorized_keys:
+%{ for key in ssh_keys ~}
+      - ${key}
+%{ endfor ~}
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - qemu-guest-agent
+  - unattended-upgrades
+  - chrony
+  - ufw
+
+write_files:
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    permissions: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - systemctl enable --now chrony
+  - timedatectl set-timezone ${timezone}
+  # ufw is deliberately NOT enabled here. Turn it on from Ansible after it has
+  # been told the correct SSH port, otherwise this run locks out the deploy user.
+  - touch /var/lib/cloud/instance/boot-finished

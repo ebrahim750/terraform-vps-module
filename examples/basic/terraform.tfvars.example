@@ -1,0 +1,10 @@
+name        = "web1"
+server_type = "cx22"
+location    = "nbg1"
+
+ssh_public_keys = [
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithYourKey deploy@workstation",
+]
+
+# Restrict this. 0.0.0.0/0 works and is a bad idea.
+ssh_allowed_cidrs = ["203.0.113.0/24"]

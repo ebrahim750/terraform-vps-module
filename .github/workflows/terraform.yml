@@ -1,0 +1,35 @@
+---
+name: terraform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: fmt and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+
+      - name: Format check
+        run: terraform fmt -check -recursive -diff
+
+      - name: Init module
+        run: terraform init -backend=false
+
+      - name: Validate module
+        run: terraform validate
+
+      - name: Init example
+        working-directory: examples/basic
+        run: terraform init -backend=false
+
+      - name: Validate example
+        working-directory: examples/basic
+        run: terraform validate
